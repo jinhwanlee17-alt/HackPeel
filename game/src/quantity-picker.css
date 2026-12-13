@@ -1,0 +1,49 @@
+.piece-quantity{
+  flex:none;background:var(--soft);color:var(--teal);margin-top:12px;
+  border-radius:16px;padding:0 11px;font-variant-numeric:tabular-nums
+}
+.piece-quantity button{min-height:40px;font-size:15px;padding:0 8px;border-radius:11px;gap:7px}
+.piece-quantity [data-multi]{width:100%;min-height:45px;padding:0 2px}
+.piece-quantity [data-multi] span{margin-left:auto;font-size:13px;color:var(--muted);font-weight:750}
+.piece-quantity [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.piece-quantity.invalid [data-multi] span{color:#ae3e29}
+.item-detail .bottom-actions button[hidden]{display:none}
+#piece-count:not([hidden]){display:flex;gap:12px;align-items:center;padding:0 0 11px}
+.piece-stepper,.piece-presets{display:flex;gap:4px;align-items:center}
+.piece-stepper{background:var(--paper);border-radius:12px;gap:0}
+.piece-stepper button{width:40px}
+.piece-stepper input{
+  appearance:textfield;min-width:0;width:50px;height:40px;font-size:17px;
+  font-weight:900;text-align:center;padding:0;background:none;border:none;border-radius:8px
+}
+.piece-stepper input::-webkit-inner-spin-button,.piece-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.piece-stepper input[aria-invalid=true]{background:#ffe6dc;color:#ae3e29}
+.piece-presets{flex:1}
+.piece-presets button{flex:1;background:var(--paper)}
+.piece-presets button[aria-pressed=true]{background:var(--teal);color:white}
+.rock-sheet .piece-quantity+.rock-actions{border:none;padding-top:0;margin-top:10px}
+.rock-sheet .piece-quantity [data-multi]{min-height:40px}
+@media(hover:hover){
+ .piece-quantity [data-multi]:hover{color:var(--ink)}
+ .piece-presets button[aria-pressed=false]:hover,.piece-stepper button:enabled:hover{background:#d1e6e1}
+}
+@media(max-width:415px){
+ #piece-count:not([hidden]){gap:6px}
+ .piece-quantity{padding:0 8px}
+ .piece-quantity button{padding:0 4px;font-size:14px;gap:5px}
+ .piece-quantity [data-multi] span{font-size:12px}
+ .piece-stepper button{width:33px}
+ .piece-stepper input{width:39px}
+ .piece-presets{gap:3px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .rock-sheet:has(.piece-quantity) .rock-stage{flex-basis:21dvh}
+ .rock-sheet .piece-quantity{margin-top:5px}
+}
+@media(max-height:520px) and (min-width:556px){
+ .rock-sheet .piece-quantity{display:flex;gap:12px;margin-top:6px}
+ .rock-sheet .piece-quantity [data-multi]{width:auto;flex:1}
+ .rock-sheet .piece-quantity #piece-count:not([hidden]){padding:2px 0;flex:1.2}
+ .rock-sheet .piece-quantity+.rock-actions{margin-top:5px}
+ .rock-sheet .piece-presets button{padding:0 6px}
+}

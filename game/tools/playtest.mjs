@@ -17,6 +17,34 @@ const click=async value=>button(value).click()
 const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cozy-currents.save.v1')))
 const tank=async()=>(await save()).homes[0].tanks['living/credenza']
 const search=async q=>page.fill('#search',q)
+const addMultiple=async(cat,id,count=5)=>{
+  const before=(await tank())[cat]
+  const sculpted=id==='custom-rock'
+  const submit=sculpted?page.locator('[data-rock=apply]'):button('add:'+id)
+  const toggle=page.locator('[data-multi="toggle"]:visible')
+  assert.match(await toggle.innerText(),/Add multiple/i)
+  await toggle.click()
+  if(!sculpted)assert.ok(await button('stamp:'+id).count()===0)
+  const amount=page.locator('[aria-label="Quantity to add"]:visible')
+  for(const invalid of [0,65-before.length]){
+    await amount.fill(String(invalid))
+    assert.ok(await submit.isDisabled(),id+' should reject '+invalid+' more pieces')
+  }
+  await page.locator('[data-amount="5"]:visible').click()
+  assert.equal(await amount.inputValue(),'5')
+  if(count!==5)await amount.fill(String(count))
+  assert.ok(await submit.isEnabled())
+  await submit.click()
+  const after=(await tank())[cat],added=after.slice(before.length)
+  assert.deepEqual(after.slice(0,before.length),before)
+  assert.equal(added.length,count)
+  assert.ok(added.every(p=>p.id===id&&Number.isFinite(p.x)&&Number.isFinite(p.z)))
+  assert.equal(new Set(added.map(p=>p.x+','+p.z)).size,count)
+  if(sculpted)assert.ok(added.every(p=>p.rock.style==='slate'))
+  await click('undo');assert.deepEqual((await tank())[cat],before)
+  await click('redo');assert.deepEqual((await tank())[cat],after)
+  await click('undo')
+}
 const loadArt=async selector=>page.locator(selector).evaluateAll(async els=>Promise.all(els.map(async el=>{
   const url=getComputedStyle(el).backgroundImage.match(/^url\("(.*)"\)$/)?.[1]
   if(!url)return 0
@@ -49,6 +77,7 @@ try{
   await click('quick')
   assert.equal((await tank()).fish['cherry-shrimp'],5)
   await click('tab:plants');await search('anubias nana');await click('item:anubias-nana');await click('add:anubias-nana')
+  await click('item:anubias-nana');await addMultiple('plants','anubias-nana')
   await click('star:anubias-nana')
   await click('item:anubias-nana');await click('cover:anubias-nana')
   await click('zone:back');await click('density:sparse');await click('cancelCover')
@@ -106,6 +135,11 @@ try{
   await page.locator('[data-stone=slate]').click()
   await page.locator('[data-rock=apply]').click()
   assert.equal((await tank()).decor.at(-1).rock.style,'slate')
+  await click('rock');await page.locator('[data-stone=slate]').click()
+  await addMultiple('decor','custom-rock')
+  await search('dragon stone');await click('item:dragon-stone')
+  await addMultiple('decor','dragon-stone',3)
+  await search('')
   await click('layout');await click('link');await click('linkAll');await click('makeLink')
   assert.equal((await tank()).decor.at(-1).link,(await tank()).plants[0].link)
   await click('nameSet');await click('saveSet')
@@ -170,7 +204,7 @@ try{
   const moved=(await save()).homes[0].tanks
   assert.ok(!moved['living/credenza']&&Object.keys(moved).some(k=>k.startsWith('bathroom/')))
   assert.deepEqual(failures,[])
-  console.log('Browser tests passed including desktop, mobile, care limits, fixes, sculpting, groups, lighting, bubbles, planting, favorites, stamping, rotation, copying, tank search, tour, relocation and saves.')
+  console.log('Browser tests passed including desktop, mobile, care limits, fixes, sculpting, adding multiple pieces, groups, lighting, bubbles, planting, favorites, stamping, rotation, copying, tank search, tour, relocation and saves.')
 }finally{
   if(failures.length)console.error(failures)
   await browser.close()

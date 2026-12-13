@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Batch} from './aquascape.js'
 import {acquireGrain,releaseGrain} from './aquarium-materials.js'
 import {icon,clamp} from './shared.js'
+import {quantityPicker} from './quantity-picker.js'
 import {rockStyles,rockPreset,rockSettings,rockBounds,drawCustomRock,sculptRock,brushDirection} from './rock.js'
 import './rock-editor.css'
 
@@ -193,7 +194,7 @@ function layout(existing){
   </footer>`
 }
 
-export function openRockEditor(app,initialRock,onApply){
+export function openRockEditor(app,initialRock,onApply,slots){
   let draft=rockSettings(initialRock)
   const original=clone(draft),past=[],future=[]
   let mode='raise',size=1,gesture=null,raf=0,dirty=false,slider=null,closed=false
@@ -208,6 +209,8 @@ export function openRockEditor(app,initialRock,onApply){
   const sheet=document.querySelector('.rock-sheet'),find=query=>sheet.querySelector(query)
   const frame=find('.rock-stage'),canvas=find('canvas'),ring=find('.rock-brush')
   const seed=find('input[type=number]'),color=find('input[type=color]')
+  let quantity=1
+  if(!initialRock)quantityPicker(find('.rock-actions'),slots,qty=>{quantity=qty})
   const dimensions=sheet.querySelectorAll('[data-dimension]')
   view=studio(frame)
   for(const btn of sheet.querySelectorAll('[data-stone]'))btn.querySelector('img').src=thumbnails.get(btn.dataset.stone)
@@ -278,7 +281,7 @@ export function openRockEditor(app,initialRock,onApply){
     if(action==='apply'){
       const result=rockSettings(draft)
       app.close()
-      onApply(result)
+      onApply(result,quantity)
     }else if(action==='reset')change(clone(original))
     else if(action==='shuffle'){
       const seed=1+(draft.seed+Math.floor(Math.random()*9998))%9999
@@ -302,7 +305,7 @@ export function openRockEditor(app,initialRock,onApply){
     else if(rock)command(rock)
   }
   sheet.onkeydown=e=>{
-    if((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)&&e.target!==seed){
+    if((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)&&!e.target.matches('input[type=number]')){
       e.preventDefault()
       command(e.shiftKey||e.code==='KeyY'?'redo':'undo')
     }

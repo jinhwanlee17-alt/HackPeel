@@ -3,7 +3,8 @@ import {lookup,issue,assess} from './catalog.js'
 import {icon,btn,$,data,save,clamp,esc,countFish,toast,dismissNotice,dimensions,pct} from './shared.js'
 import {wellbeing} from './life.js'
 import {preview} from './previews.js'
-import {fields,habitat,blank,starter,unavailable,position,constrain} from './design.js'
+import {fields,habitat,blank,starter,unavailable,position,constrain,pieceSlots} from './design.js'
+import {quantityPicker} from './quantity-picker.js'
 import './builder.css'
 import {TerrainEditor,AirEditor} from './terrain-editor.js'
 import {MoodEditor} from './mood-editor.js'
@@ -212,8 +213,8 @@ export class Builder{
     if(!this.layout)this.world.edit(this.a,this.s)
     this.refresh()
   }
-  add(id,qty=1){
-    const cat=this.cat,a=copy(this.a),i=lookup(cat,id)
+  add(id,qty=1,cat=this.cat,rock=null){
+    const a=copy(this.a),i=lookup(cat,id)
     const reason=unavailable(a,this.s,cat,i,qty)||(data.settings.safe&&issue(a,cat,id,qty))
     if(reason)return toast(reason,'warn')
     if(cat==='fish')a.fish[id]=(a.fish[id]||0)+qty
@@ -221,28 +222,41 @@ export class Builder{
       a[fields[cat]]=id
       if(cat==='tanks')for(const p of [...a.plants,...a.decor])Object.assign(p,constrain(p.x,p.z,i))
     }else{
-      a[cat].push({id,...position(a,cat)})
+      // Each new position accounts for the previous copies. Save and
+      // rebuild once so the entire placement is a single undo step.
+      for(let j=0;j<qty;j++){
+        const piece={id,...position(a,cat)}
+        if(rock)piece.rock=copy(rock)
+        a[cat].push(piece)
+      }
     }
     this.app.close()
     this.change(a,cat==='plants'||cat==='decor'?cat+'-'+(a[cat].length-1):this.lastPiece)
+    if(qty>1&&(cat==='plants'||cat==='decor'))toast('Added '+qty+' × '+i.name)
   }
   rock(index){
+    dismissNotice()
     const existing=index==null?null:this.a.decor[index]
-    if(!existing&&this.a.decor.length>=64)return toast('Remove a decoration to make room for your rock.','warn')
+    const slots=pieceSlots(this.a,'decor')
+    if(!existing&&!slots)return toast('Remove a decoration to make room for your rock.','warn')
     let initial=existing?.rock||null
     if(existing&&!initial){
       const styles={'dragon-stone':'dragon','lava-rock':'basalt','black-basalt':'basalt','rose-granite':'river','weathered-limestone':'sandstone','river-slate':'slate','white-marble':'river','mossy-boulder':'river'}
       initial={...rockPreset(styles[existing.id]),color:lookup('decor',existing.id).color}
     }
-    openRockEditor(this.app,initial,rock=>{
+    openRockEditor(this.app,initial,(rock,qty)=>{
+      if(!existing){
+        this.add('custom-rock',qty,'decor',rock)
+        if(qty===1)toast('Rock placed. Use Arrange to move or reshape it.')
+        return
+      }
       const next=copy(this.a)
-      const i=existing?index:next.decor.length
-      next.decor[i]={...(existing||position(next,'decor')),id:'custom-rock',rock}
-      this.change(next,'decor-'+i)
-      if(!this.layout)toast('Rock placed. Use Arrange to move or reshape it.')
-    })
+      next.decor[index]={...existing,id:'custom-rock',rock}
+      this.change(next,'decor-'+index)
+    },slots)
   }
   detail(id,qty){
+    dismissNotice()
     if(id==='custom-rock')return this.rock()
     const cat=this.cat,i=lookup(cat,id),fish=cat==='fish',n=current(this.a,cat,id)
     const school=fish?schoolShortfall(this.a,id):0
@@ -261,7 +275,7 @@ export class Builder{
     ]:[]
     this.app.show(label(i),`<div class="item-detail">
       <div class="item-photo">${pic(cat,i)}${star(cat,i)}</div>
-      <small>${i.group} · ${subtitle(cat,i)}</small>
+      <small>${cat==='decor'?i.group:i.group+' · '+subtitle(cat,i)}</small>
       <p>${i.description}</p>
       ${fish?`<div class="facts">${details.flat().map(x=>`<span>${x}</span>`).join('')}</div>`:''}
       ${fish&&max?`<div class="quantity-presets">
@@ -275,6 +289,10 @@ export class Builder{
         <button class="${!lock&&reason?'danger':'primary'}" data-act="add:${id}" ${lock?'disabled':''}>${lock?'Unavailable':fields[cat]?'Use this':fish?'Add '+this.qty:'Add to layout'}</button></div>
       ${n&&!fields[cat]?`<button class="ghost wide" data-act="remove:${cat}:${id}">Remove one (${n} here)</button>`:''}
     </div>`,'item')
+    if(placeable&&!lock){
+      const actions=$('.item-detail .bottom-actions')
+      quantityPicker(actions,pieceSlots(this.a,cat),qty=>{this.qty=qty})
+    }
   }
   care(){
     const a=this.a,r=assess(a),items=[]
@@ -410,9 +428,8 @@ export class Builder{
       case 'add':this.add(arg,this.qty);break
       case 'another':{
         if(extra==='custom-rock')return this.rock()
-        const cat=this.cat,old=a
-        this.cat=arg;this.add(extra);this.cat=cat
-        if(this.a!==old){this.refresh();this.care()}
+        this.add(extra,1,arg)
+        if(this.a!==a)this.care()
         break
       }
       case 'remove':{

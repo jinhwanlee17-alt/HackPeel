@@ -33,10 +33,16 @@ export function starter(a){
   for(const p of [...plan.plants,...plan.decor])Object.assign(p,constrain(p.x,p.z,t))
   return plan
 }
-export function unavailable(a,s,cat,item,qty){
+export const pieceSlots=(a,cat)=>Math.max(0,64-a[cat].length)
+
+export function unavailable(a,s,cat,item,qty=1){
   if(cat==='tanks'&&!fits(s,item))return 'The base is too large for this spot. Try a larger surface.'
   if(cat==='fish'&&countFish(a)+qty>240)return 'This habitat can display up to 240 residents.'
-  if((cat==='plants'||cat==='decor')&&a[cat].length>=64)return 'This habitat can display up to 64 items in this category.'
+  if(cat==='plants'||cat==='decor'){
+    const slots=pieceSlots(a,cat)
+    if(!slots)return 'This habitat can display up to 64 items in this category.'
+    if(!Number.isInteger(qty)||qty<1||qty>slots)return 'Choose a whole number from 1 to '+slots+'.'
+  }
   if(cat==='temp'&&(item<8||item>34))return 'Choose a temperature from 8 to 34 °C.'
   return ''
 }

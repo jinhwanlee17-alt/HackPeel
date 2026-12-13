@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { assess, defaults, issue, lookup, preset, tanks } from './catalog.js'
-import { blank, constrain, withinTank, position, starter, unavailable } from './design.js'
+import { blank, constrain, withinTank, position, starter, unavailable, pieceSlots } from './design.js'
 import { tick, wellbeing } from './life.js'
 import { countFish, fits } from './shared.js'
 
@@ -98,6 +98,24 @@ test('layout positions stay inside the edges of flat and curved tank footprints'
     check(position(a, 'plants'))
     check(position(a, 'decor'))
     assert.deepEqual(constrain(.2, -.4, tank), {x:.2, z:-.4})
+  }
+})
+
+test('adding multiple pieces respects the remaining slots for each category', () => {
+  for(const surface of [desk,garden]){
+    const a=blank(surface)
+    for(const [cat,id] of [['decor','dragon-stone'],['plants','anubias-nana']]){
+      const item=lookup(cat,id)
+      assert.equal(pieceSlots(a,cat),64)
+      a[cat]=Array.from({length:59},()=>({id,x:0,z:0}))
+      assert.equal(pieceSlots(a,cat),5)
+      assert.equal(unavailable(a,surface,cat,item,5),'')
+      for(const qty of [0,-1,1.5,NaN,Infinity,6,64])assert.ok(unavailable(a,surface,cat,item,qty))
+      assert.equal(a[cat].length,59)
+      for(let i=0;i<5;i++)a[cat].push({id,...position(a,cat)})
+      assert.equal(pieceSlots(a,cat),0)
+      assert.ok(unavailable(a,surface,cat,item,1))
+    }
   }
 })
 

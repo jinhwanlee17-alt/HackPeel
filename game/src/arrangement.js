@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { $,btn,icon,esc,toast,data } from './shared.js'
 import { lookup,issue } from './catalog.js'
-import { withinTank,constrain,unavailable } from './design.js'
+import { withinTank,constrain,unavailable,pieceSlots } from './design.js'
 import { pieceScale } from './aquascape.js'
 import { preview } from './previews.js'
 import { nextLink,transformSet } from './piece-sets.js'
@@ -112,7 +112,7 @@ export class Arrangement {
     if(stamping){
       this.handles.hidden=true
       const {cat,id,angle=0}=this.brush
-      const item=lookup(cat,id),count=64-this.editor.a[cat].length
+      const item=lookup(cat,id),count=pieceSlots(this.editor.a,cat)
       const art=preview(cat,item)
       $('.stamp-selection').innerHTML=`<span class="stamp-art">${art}</span><div><small>Stamp · ${count} left · ${Math.round(-angle*180/Math.PI+360)%360}°</small><b>${esc(item.name)}</b></div>`
       this.ghost.innerHTML=art
@@ -268,7 +268,7 @@ export class Arrangement {
     const u=x*2/model.width,v=z*2/model.depth
     const outside=model.shape==='cylinder'?Math.hypot(u,v)>1:
       Math.abs(u)>1||Math.abs(v)>1||(model.shape==='bow'&&v>1-.352*u*u)
-    const slots=64-this.editor.a[cat].length
+    const slots=pieceSlots(this.editor.a,cat)
     this.ghost.hidden=outside||!!stroke||!slots
     if(outside)return
     const point=constrain(x/xScale,z/zScale,model)
