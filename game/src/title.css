@@ -1,0 +1,81 @@
+/* This aquarium is decorative. Keep the actual controls in the page's
+   normal focus order, separate from the moving water. */
+[data-page=title] #motes{display:none}
+[data-page=title] #backdrop{background:#097690}
+[data-page=title] .sea{background:#09889a url('/menu-wide.webp') center / cover no-repeat}
+.sea canvas:not([hidden]){display:block;width:100%;height:100%}
+.title-screen{
+  height:100%;display:flex;align-items:center;
+  padding:0 0 2.6vh max(7.5vw,env(safe-area-inset-left));
+  color:#fff9e2;--play:#ffce66;--deep:#084962;
+}
+.title-content{
+  display:flex;flex-direction:column;align-items:center;
+  width:35vw;position:relative;
+}
+.title-screen h1{
+  width:min(100%,66vh,660px);
+  margin:0;position:relative;
+  filter:drop-shadow(0 .085em 0 #075d7294)
+}
+.title-screen h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.title-mark{display:block;width:100%;overflow:visible}
+.start-buttons{margin-top:clamp(28px,5.2vh,70px);display:grid;justify-items:center;gap:5px}
+.title-screen button{
+  font-weight:800;font-size:18px;letter-spacing:.004em;
+  transition:color .21s,background-color .21s,transform .21s,box-shadow .21s;outline-color:#fff8df
+}
+.title-screen .start{
+  font-size:23px;font-weight:900;gap:13px;min-height:59px;width:clamp(192px,15.4vw,262px);
+  background:var(--play);color:#124758;border-radius:60px;padding:0 30px 0 25px;margin-bottom:14px;
+  box-shadow:0 4px #e78c44,0 8px 9px #02566a40;
+}
+.title-screen .start svg{transition:transform .24s;stroke-width:3.1}
+.title-screen .guide{min-height:44px;gap:10px;border-radius:30px;color:#fffbed;padding:0 18px}
+.title-screen .guide svg{stroke-width:2.15}
+.title-screen .corner{
+  top:max(3.3vh,env(safe-area-inset-top));right:max(3vw,env(safe-area-inset-right));gap:9px;
+}
+.title-screen .corner button{
+  height:44px;width:44px;min-height:44px;box-shadow:0 2px 0 #06698045;background:#fff9e2;
+  border:0;backdrop-filter:none;color:var(--deep);border-radius:50%
+}
+.title-screen .corner svg{width:21px;height:21px;stroke-width:2.1}
+@media(hover:hover){
+ .title-screen .corner button:hover{background:#fff0b0;transform:translateY(-2px)}
+ .title-screen .guide:hover{background:#006884;color:#fff}
+ .title-screen .start:hover{background:#ffda7b;transform:translateY(-2px);box-shadow:0 5px #e78c44,0 9px 11px #0249674d}
+ .title-screen .start:hover svg{transform:translateX(3px)}
+}
+.title-screen .start:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px #df8642}
+@media(max-aspect-ratio:1/1){
+ [data-page=title] .sea{background-image:url('/menu-tall.webp')}
+ .title-screen{align-items:flex-start;padding:0}
+ .title-content{width:min(74vw,48dvh);margin-top:clamp(72px,10.5dvh,15vw);margin-left:6.8vw}
+ .title-screen .corner{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));gap:6px}
+ .start-buttons{margin-top:3.45dvh;gap:1px}
+ .title-screen .start{width:clamp(160px,41vw,214px);min-height:48px;font-size:19px;padding-inline:18px;margin-bottom:10px}
+ .title-screen .guide{font-size:16px;gap:9px;padding-inline:10px}
+ .title-screen .start svg{width:17px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .title-screen{padding-bottom:0}
+ .title-screen h1{width:min(100%,73vh)}
+ .start-buttons{gap:0;margin-top:4.8vh}
+ .title-screen .start{width:160px;min-height:42px;font-size:18px;padding-inline:17px;margin-bottom:7px}
+ .title-screen .start svg{width:15px}
+ .title-screen .guide{font-size:15px;min-height:40px;gap:9px;padding-inline:8px}
+ .title-screen .corner{top:9px;right:12px;gap:6px}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .title-content{margin-top:62px;width:39.5dvh}
+ .start-buttons{margin-top:2.3dvh}
+ .title-screen .start{min-height:44px;margin-bottom:5px}
+ .title-screen .guide{font-size:15px;min-height:40px}
+}
+@media(max-height:400px) and (orientation:landscape){
+ .title-screen .guide{background:#046689}
+ .title-screen h1{max-width:68vh}
+ .start-buttons{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.title-screen *{transition:none!important}}
